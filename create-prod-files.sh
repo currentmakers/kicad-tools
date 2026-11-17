@@ -158,6 +158,8 @@ if [ -f $REVISION/$NAME-B_Coating.gbr ] ; then
   kicad-cli pcb export pdf --output ${PDF_PCB}.B.Coating.pdf --layers "Edge.Cuts,B.Cu,B.Coating" --drill-shape-opt 0 --mode-single --theme "JLCPCB Order" --mirror $NAME.kicad_pcb
 fi
 
+kicad-cli pcb export odb --output $REVISION/$NAME-$REVISION-odb+.zip --force --drill-origin --no-dnp $NAME.kicad_pcb
+
 kicad-cli pcb export pos --output $REVISION/$NAME-$REVISION-pos.csv --format csv --units mm --use-drill-file-origin --exclude-dnp $NAME.kicad_pcb
 sed -i.bak "1 s/.*/Designator,Val,Package,MidX,MidY,Rotation,Layer/" $REVISION/$NAME-$REVISION-pos.csv
 rm $REVISION/*.csv.bak
