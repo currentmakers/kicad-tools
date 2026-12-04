@@ -158,7 +158,7 @@ if [ -f $REVISION/$NAME-B_Coating.gbr ] ; then
   kicad-cli pcb export pdf --output ${PDF_PCB}.B.Coating.pdf --layers "Edge.Cuts,B.Cu,B.Coating" --drill-shape-opt 0 --mode-single --theme "JLCPCB Order" --mirror $NAME.kicad_pcb
 fi
 
-kicad-cli pcb export odb --output $REVISION/$NAME-$REVISION-odb+.zip --force --drill-origin --no-dnp $NAME.kicad_pcb
+kicad-cli pcb export odb --output $REVISION/$NAME-$REVISION-odb+.zip $NAME.kicad_pcb
 
 kicad-cli pcb export pos --output $REVISION/$NAME-$REVISION-pos.csv --format csv --units mm --use-drill-file-origin --exclude-dnp $NAME.kicad_pcb
 sed -i.bak "1 s/.*/Designator,Val,Package,MidX,MidY,Rotation,Layer/" $REVISION/$NAME-$REVISION-pos.csv
@@ -177,7 +177,19 @@ if [ ".$GEN_3D" = ".GLB" ] ; then
 fi
 
 kicad-cli sch export pdf --no-background-color --output $PDF_SCH $NAME.kicad_sch
-kicad-cli sch export svg --no-background-color --output $SVG_SCH $NAME.kicad_sch
+# kicad-cli writes one SVG per sheet. A single page goes into $REVISION as
+# before; several pages go together into $REVISION/$NAME-$REVISION-svgs/.
+SVG_TMP=$REVISION/.svg-export
+mkdir -p "$SVG_TMP"
+kicad-cli sch export svg --no-background-color --output "$SVG_TMP" $NAME.kicad_sch
+SVG_COUNT=`ls "$SVG_TMP"/*.svg 2>/dev/null | wc -l`
+if [ "$SVG_COUNT" -gt 1 ] ; then
+  mv "$SVG_TMP" "$SVG_SCH/$NAME-$REVISION-svgs"
+  echo "Schematics: $SVG_COUNT pages in $SVG_SCH/$NAME-$REVISION-svgs/"
+else
+  mv "$SVG_TMP"/*.svg "$SVG_SCH"/ 2>/dev/null
+  rmdir "$SVG_TMP"
+fi
 
 
 kicad-cli sch export bom --output $BOM --fields='Reference,${QUANTITY},Value,Footprint,LCSC,MF,MPN' --labels='Designator,Qty,Value,Footprint,LCSC,MF,MPN'  --exclude-dnp --group-by='Value,Footprint,LCSC' --ref-range-delimiter ""  $NAME.kicad_sch
