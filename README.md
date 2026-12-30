@@ -10,12 +10,16 @@ those files shouldn't be committed to Git.
   * Revisions are "A", "B", "C" or "A1", "B1", "B2" or similar.
   * Executions has the KiCAD project directory as $PWD/$CWD
   * The name of the directory is the same name as the KiCAD project files.
+  * `jq` is installed. It is used to read the variants from the project file.
   
 * Extracts the Revision a "Text Variable" named "REVISION" from the project file. 
     
 * Sets the "Date" field to current date in both Schematics and PCB page settings.
 
 * Create a directory named "rev_${REVISION}", and store all generated outputs in that directory.
+  * If the project has KiCAD variants (other than `<default>`), a complete set of outputs is generated for each variant,
+    in "rev_${REVISION}/${VARIANT}" instead.
+  * Run "Update PCB from Schematic" in KiCAD first, as the PCB outputs use the variant data stored in the PCB file.
 
 * Generate the Gerber and Drill files.
 
